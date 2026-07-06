@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Creative To-Do App</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #6a11cb, #2575fc);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 420px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(15px);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, .3);
+        }
+
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .input-area {
+            display: flex;
+            gap: 10px;
+        }
+
+        input {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            outline: none;
+        }
+
+        button {
+            padding: 12px 18px;
+            border: none;
+            border-radius: 10px;
+            background: #111827;
+            color: white;
+            cursor: pointer;
+            transition: .3s;
+        }
+
+        button:hover {
+            background: #2563eb;
+        }
+
+        .counter {
+            color: white;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        .task {
+            background: white;
+            margin-top: 15px;
+            border-radius: 12px;
+            padding: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            animation: fade .4s;
+        }
+
+        .left {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .task-text {
+            font-size: 16px;
+        }
+
+        .done {
+            text-decoration: line-through;
+            color: gray;
+        }
+
+        .time {
+            font-size: 12px;
+            color: #777;
+            margin-top: 4px;
+        }
+
+        .delete {
+            background: red;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .delete:hover {
+            background: #c40000;
+        }
+
+        @keyframes fade {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>📝 My Daily Planner</h1>
+
+        <div class="input-area">
+
+            <input type="text" id="todo-input" placeholder="Enter your task..." onkeypress="enterTask(event)">
+
+            <button onclick="addTask()">
+                Add
+            </button>
+
+        </div>
+
+        <p class="counter">
+            Total Tasks :
+            <span id="count">0</span>
+        </p>
+
+        <div id="task-container"></div>
+
+    </div>
+
+    <script>
+
+        let tasks = [];
+
+        function loadFromLocalStorage() {
+
+            const savedTasks = JSON.parse(localStorage.getItem("allTasks"));
+
+            if (savedTasks) {
+
+                tasks = savedTasks;
+
+            }
+
+            displayTasks();
+
+        }
+
+        loadFromLocalStorage();
+
+        function saveTasks() {
+
+            localStorage.setItem("allTasks", JSON.stringify(tasks));
+
+        }
+
+        function addTask() {
+
+            const input = document.getElementById("todo-input");
+
+            const text = input.value.trim();
+
+            if (text == "") {
+
+                alert("Please enter a task");
+
+                return;
+
+            }
+
+            const task = {
+
+                name: text,
+
+                completed: false,
+
+                time: new Date().toLocaleString()
+
+            };
+
+            tasks.push(task);
+
+            saveTasks();
+
+            displayTasks();
+
+            input.value = "";
+
+        }
+
+        function displayTasks() {
+
+            const container = document.getElementById("task-container");
+
+            container.innerHTML = "";
+
+            for (let i = 0; i < tasks.length; i++) {
+
+                container.innerHTML += `
+
+<div class="task">
+
+<div class="left">
+
+<input
+type="checkbox"
+${tasks[i].completed ? "checked" : ""}
+onchange="toggleTask(${i})"
+>
+
+<div>
+
+<div class="task-text ${tasks[i].completed ? "done" : ""}">
+${tasks[i].name}
+</div>
+
+<div class="time">
+${tasks[i].time}
+</div>
+
+</div>
+
+</div>
+
+<button
+class="delete"
+onclick="deleteTask(${i})">
+Delete
+</button>
+
+</div>
+
+`;
+
+            }
+
+            document.getElementById("count").innerText = tasks.length;
+
+        }
+
+        function toggleTask(index) {
+
+            tasks[index].completed = !tasks[index].completed;
+
+            saveTasks();
+
+            displayTasks();
+
+        }
+
+        function deleteTask(index) {
+
+            tasks.splice(index, 1);
+
+            saveTasks();
+
+            displayTasks();
+
+        }
+
+        function enterTask(event) {
+
+            if (event.key === "Enter") {
+
+                addTask();
+
+            }
+
+        }
+
+    </script>
+
+</body>
+
+</html>
